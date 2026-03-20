@@ -1,43 +1,76 @@
 # Loading Screen Documentation
 
 ## Overview
-A beautiful, animated loading screen that appears when users first visit the AWS Learning Club landing page.
+A beautiful, animated loading screen with a real progress bar and "It's Always Day One" transition screen that appears when users first visit the AWS Learning Club landing page.
 
 ## Features
 
-### Visual Elements
-1. **AWS Logo**: The actual club logo with animated effects
+### Loading Screen (Phase 1)
+1. **AWS Logo**: Larger borderless logo (160x160px) with animated effects
 2. **Animated Background**: Pulsing gradient blobs for depth
-3. **Loading Bar**: Smooth animated progress indicator
+3. **Real Progress Bar**: Actual progress indicator from 0-100%
 4. **Text Elements**: Club name and tagline with fade effects
 
-### Animations
+### Day One Screen (Phase 2)
+1. **Animated Gradient Background**: Moving gradient with orange and white colors
+2. **"It's Always Day One" Text**: Large gradient text with animation
+3. **Pulsing Blobs**: Multiple gradient blobs moving across the screen
+4. **Smooth Transition**: Fades in after loading, then fades out to main content
+
+## Timing Sequence
+
+1. **Loading Screen**: 0-1.8 seconds
+   - Progress bar fills from 0% to 100%
+   - Logo pulses and glows
+   
+2. **Day One Screen**: 1.8-3.5 seconds
+   - Gradient background animates
+   - Text appears with gradient effect
+   
+3. **Main Content**: After 3.5 seconds
+   - Smooth fade-in of landing page
+
+## Animations
+
+### Loading Screen
 
 #### Logo Animation
+- **Size**: 160x160px (larger than before)
+- **Style**: Borderless, rounded corners
 - **Entry**: Scales from 0 to 1 with a 180° rotation
 - **Glow Effect**: Rotating gradient glow around the logo
 - **Pulse**: Subtle scale animation (1 to 1.05)
-- **Shadow**: Pulsing box shadow for depth
+
+#### Progress Bar
+- **Real Progress**: Fills from 0% to 100% in ~1.5 seconds
+- **Gradient Fill**: Orange to lighter orange gradient
+- **Percentage Display**: Shows current progress
+- **Smooth Animation**: Eases out for natural feel
 
 #### Background
 - **Primary Blob**: Orange gradient blob (3s cycle)
 - **Secondary Blob**: White gradient blob (4s cycle, delayed)
 - Both blobs pulse in scale and opacity
 
-#### Loading Bar
-- **Shimmer Effect**: Gradient bar moves left to right
-- **Glow**: Orange shadow effect
-- **Container**: Rounded with subtle ring border
+### Day One Screen
 
-#### Text
-- **Title**: Fades in with pulsing opacity
-- **Subtitle**: Delayed fade-in
-- **Loading Text**: Animated ellipsis
+#### Background Animation
+- **Moving Gradient**: Shifts between orange shades
+- **Background Size**: 200% for smooth movement
+- **Duration**: 3 seconds per cycle
+- **Infinite Loop**: Continuous animation
 
-### Timing
-- **Display Duration**: 2.5 seconds
-- **Exit Animation**: 0.5 second fade out
-- **Content Reveal**: Synchronized with loading screen exit
+#### Gradient Blobs
+- **Two Blobs**: One orange, one white
+- **Movement**: Horizontal sliding motion
+- **Scale**: Pulsing from 1 to 1.3
+- **Opacity**: Fading in and out
+
+#### Text Animation
+- **Entry**: Scales from 0.8 to 1
+- **Exit**: Scales to 1.2 and fades out
+- **Gradient Text**: Animated gradient from white to orange to white
+- **Underline**: Animated line that grows from center
 
 ## Customization
 
@@ -46,9 +79,16 @@ A beautiful, animated loading screen that appears when users first visit the AWS
 Edit `src/components/LoadingScreen.tsx`:
 
 ```tsx
-const timer = setTimeout(() => {
+// Loading screen duration
+const loadingTimer = setTimeout(() => {
   setIsLoading(false);
-}, 2500); // Change this value (in milliseconds)
+  setShowDayOne(true);
+}, 1800); // Change this value
+
+// Day One screen duration
+const dayOneTimer = setTimeout(() => {
+  setShowDayOne(false);
+}, 3500); // Change this value
 ```
 
 Also update in `src/components/landing/LandingPage.tsx`:
@@ -56,7 +96,20 @@ Also update in `src/components/landing/LandingPage.tsx`:
 ```tsx
 const timer = setTimeout(() => {
   setShowContent(true);
-}, 2500); // Match the loading screen duration
+}, 3500); // Match the total duration
+```
+
+### Change Progress Speed
+
+Adjust the interval timing:
+
+```tsx
+const interval = setInterval(() => {
+  setProgress((prev) => {
+    if (prev >= 100) return 100;
+    return prev + 2; // Change increment (higher = faster)
+  });
+}, 30); // Change interval (lower = faster)
 ```
 
 ### Change Colors
@@ -64,74 +117,83 @@ const timer = setTimeout(() => {
 Replace `#ee8d0b` (orange) with your brand color:
 
 ```tsx
-// Background blob
-className="... bg-[#YOUR_COLOR]/30 ..."
+// Progress bar
+className="... from-[#YOUR_COLOR] to-[#YOUR_LIGHTER_COLOR]"
 
-// Logo ring
-className="... ring-[#YOUR_COLOR]/40"
+// Day One gradient
+background: "linear-gradient(135deg, #191919 0%, #YOUR_COLOR 50%, #191919 100%)"
 
-// Loading bar
-className="... via-[#YOUR_COLOR] ..."
-
-// Text
-className="... text-[#YOUR_COLOR]"
+// Text gradient
+className="... from-white via-[#YOUR_COLOR] to-white"
 ```
 
-### Change Logo
+### Change Logo Size
 
-Replace the logo image in `src/components/LoadingScreen.tsx`:
+Adjust the logo dimensions:
 
 ```tsx
-src={asset("your-logo-filename.png")}
+// Larger
+className="h-48 w-48 ..."
+
+// Smaller
+className="h-32 w-32 ..."
 ```
 
-### Adjust Animation Speed
+### Customize Day One Text
 
-Modify the `transition` duration values:
+Edit the text content:
 
 ```tsx
-// Faster
-transition={{ duration: 1.5, ... }}
-
-// Slower
-transition={{ duration: 4, ... }}
+<h1 className="...">
+  Your Custom Text Here
+</h1>
 ```
 
-### Disable Loading Screen
+### Disable Day One Screen
 
-To remove the loading screen entirely:
+To skip directly to content after loading:
 
-1. Remove `<LoadingScreen />` from `LandingPage.tsx`
-2. Remove the `showContent` state and useEffect
-3. Change back to regular `<div>` instead of `<motion.div>`
+```tsx
+const loadingTimer = setTimeout(() => {
+  setIsLoading(false);
+  // Remove: setShowDayOne(true);
+}, 1800);
+
+// Remove the dayOneTimer entirely
+```
 
 ## Technical Details
 
 ### Component Structure
 ```
 LoadingScreen
-├── Background Layer (animated blobs)
-├── Content Layer
-│   ├── Logo Container
-│   │   ├── Rotating Glow
-│   │   └── Logo Image
-│   ├── Text Section
-│   │   ├── Title
-│   │   └── Subtitle
-│   ├── Loading Bar
-│   └── Loading Text
+├── Loading Phase
+│   ├── Background Layer (animated blobs)
+│   ├── Content Layer
+│   │   ├── Logo (borderless, larger)
+│   │   ├── Text Section
+│   │   ├── Progress Bar (real progress)
+│   │   └── Percentage Display
+└── Day One Phase
+    ├── Animated Gradient Background
+    ├── Gradient Blobs
+    └── Text Content
+        ├── Gradient Text
+        └── Animated Underline
 ```
 
 ### Animation Library
 - Uses **Framer Motion** for all animations
-- `AnimatePresence` for smooth exit
+- `AnimatePresence` for smooth transitions
 - Spring physics for natural movement
+- CSS gradients for background effects
 
 ### Performance
 - Fixed positioning with high z-index (9999)
 - GPU-accelerated transforms
 - Optimized blur effects
 - Automatic cleanup on unmount
+- Efficient progress tracking
 
 ### Browser Support
 - Modern browsers (Chrome, Firefox, Safari, Edge)
@@ -140,11 +202,11 @@ LoadingScreen
 
 ## Integration
 
-The loading screen is automatically integrated into the landing page:
+The loading screen is automatically integrated:
 
-1. **LoadingScreen Component**: Displays for 2.5 seconds
-2. **Content Fade**: Main content fades in as loading screen exits
-3. **Synchronized Timing**: Both components use matching durations
+1. **Loading Screen**: Displays for 1.8 seconds with progress bar
+2. **Day One Screen**: Shows for 1.7 seconds with gradient animation
+3. **Content Fade**: Main content fades in after 3.5 seconds total
 
 ## Accessibility
 
@@ -153,57 +215,79 @@ The loading screen is automatically integrated into the landing page:
 - Respects motion preferences
 - Appropriate z-index layering
 - Screen reader friendly
+- Progress indication for users
 
 ## Tips
 
-### For Faster Sites
-Reduce the loading duration to 1.5-2 seconds:
+### For Faster Loading
+Reduce durations:
 ```tsx
-setTimeout(() => setIsLoading(false), 1500);
+const loadingTimer = setTimeout(() => {
+  setIsLoading(false);
+  setShowDayOne(true);
+}, 1200); // Faster loading
+
+const dayOneTimer = setTimeout(() => {
+  setShowDayOne(false);
+}, 2500); // Faster overall
 ```
 
-### For Slower Connections
-Increase duration or tie to actual loading events:
+### Tie to Actual Loading
+Replace simulated progress with real loading:
 ```tsx
 React.useEffect(() => {
-  // Wait for images to load
-  window.addEventListener('load', () => {
-    setIsLoading(false);
+  // Track actual resource loading
+  let loaded = 0;
+  const total = document.images.length;
+  
+  Array.from(document.images).forEach(img => {
+    if (img.complete) {
+      loaded++;
+    } else {
+      img.addEventListener('load', () => {
+        loaded++;
+        setProgress((loaded / total) * 100);
+      });
+    }
   });
 }, []);
 ```
 
-### Add Progress Tracking
-Replace the infinite shimmer with actual progress:
+### Skip on Repeat Visits
+Use localStorage to show only on first visit:
 ```tsx
-const [progress, setProgress] = React.useState(0);
-
-// Update progress based on actual loading
-<motion.div
-  style={{ width: `${progress}%` }}
-  className="h-full bg-[#ee8d0b]"
-/>
+React.useEffect(() => {
+  const hasVisited = localStorage.getItem('hasVisited');
+  if (hasVisited) {
+    setIsLoading(false);
+    setShowDayOne(false);
+  } else {
+    localStorage.setItem('hasVisited', 'true');
+  }
+}, []);
 ```
 
 ## Troubleshooting
 
-### Loading screen doesn't disappear
-- Check that both timers match (LoadingScreen and LandingPage)
-- Verify no JavaScript errors in console
-- Ensure Framer Motion is installed
+### Progress bar doesn't fill smoothly
+- Adjust the interval timing (lower = smoother)
+- Increase the increment value (higher = faster)
+
+### Day One screen doesn't appear
+- Check that timers match
+- Verify showDayOne state is being set
+- Check console for errors
 
 ### Animations are choppy
-- Check browser performance
 - Reduce blur values
-- Simplify animations
-- Use `will-change` CSS property
+- Simplify gradient animations
+- Check browser performance
 
 ### Logo doesn't load
 - Verify image path is correct
-- Check that image exists in `.figma/image/` folder
-- Ensure `asset()` function is working
+- Check image exists in `.figma/image/` folder
+- Ensure asset() function works
 
 ## Files Modified
-- `src/components/LoadingScreen.tsx` - New loading screen component
-- `src/components/landing/LandingPage.tsx` - Integration and content reveal
-- `src/index.css` - Smooth scroll behavior (already present)
+- `src/components/LoadingScreen.tsx` - Enhanced with progress bar and Day One screen
+- `src/components/landing/LandingPage.tsx` - Updated timing to 3.5 seconds

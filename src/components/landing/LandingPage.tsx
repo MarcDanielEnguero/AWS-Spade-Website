@@ -7,12 +7,16 @@ import {
   MapPin,
   Sparkles,
   Users,
+  Facebook,
+  Linkedin,
+  Mail,
 } from "lucide-react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import SectionShell from "@/components/landing/SectionShell";
 import { Badge, Button, Card, Input, Textarea } from "@/components/landing/ui";
 import { cn } from "@/lib/utils";
 import LoadingScreen from "@/components/LoadingScreen";
+import TeamCarousel from "@/components/TeamCarousel";
 
 function asset(name: string) {
   return new URL(`../../../.figma/image/${name}`, import.meta.url).toString();
@@ -67,111 +71,6 @@ function Stat({
   );
 }
 
-function TeamMember({ 
-  member, 
-  index 
-}: { 
-  member: {
-    name: string;
-    role: string;
-    image: string;
-    bio: string;
-    color: string;
-  };
-  index: number;
-}) {
-  const ref = React.useRef(null);
-  const isInView = useInView(ref, { 
-    once: true, 
-    margin: "-20%",
-    amount: 0.3
-  });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, x: -50 }}
-      animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
-      transition={{ delay: index * 0.3, duration: 0.8, ease: "easeOut" }}
-    >
-      <motion.div
-        whileHover={{ y: -8 }}
-        transition={{ type: "spring", stiffness: 300 }}
-        className="group h-full"
-      >
-        <div className="relative overflow-hidden h-full">
-          {/* Gradient overlay - visible when in view for current member */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ delay: index * 0.3 + 0.3, duration: 0.6 }}
-            className={`absolute inset-0 bg-gradient-to-br ${member.color} ${isInView ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity duration-500 pointer-events-none`} 
-          />
-          
-          <div className="relative p-6">
-            <div className="relative mb-5">
-              <div className="relative h-64 w-full overflow-hidden rounded-2xl">
-                <motion.img
-                  initial={{ scale: 1.2, filter: "grayscale(100%)" }}
-                  animate={isInView ? { 
-                    scale: 1, 
-                    filter: "grayscale(0%)" 
-                  } : { 
-                    scale: 1.2, 
-                    filter: "grayscale(100%)" 
-                  }}
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ duration: 0.8, delay: index * 0.3 }}
-                  src={asset(member.image)}
-                  alt={member.name}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              </div>
-              <motion.div
-                initial={{ scale: 0, backgroundColor: "rgba(255, 255, 255, 0.1)" }}
-                animate={isInView ? { 
-                  scale: 1,
-                  backgroundColor: "rgb(238, 141, 11)"
-                } : { 
-                  scale: 0,
-                  backgroundColor: "rgba(255, 255, 255, 0.1)"
-                }}
-                transition={{ delay: index * 0.3 + 0.4, type: "spring", stiffness: 300 }}
-                className="absolute -bottom-3 -right-3 flex h-14 w-14 items-center justify-center rounded-2xl ring-4 ring-[#191919]"
-              >
-                <motion.div
-                  initial={{ color: "rgba(255, 255, 255, 0.4)" }}
-                  animate={isInView ? { color: "rgb(0, 0, 0)" } : { color: "rgba(255, 255, 255, 0.4)" }}
-                  transition={{ delay: index * 0.3 + 0.4, duration: 0.3 }}
-                >
-                  <Users className="h-6 w-6" />
-                </motion.div>
-              </motion.div>
-            </div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ delay: index * 0.3 + 0.5, duration: 0.6 }}
-            >
-              <h3 className={`text-xl font-extrabold transition-colors duration-300 ${isInView ? 'text-[#ee8d0b]' : 'text-white/60 group-hover:text-[#ee8d0b]'}`}>
-                {member.name}
-              </h3>
-              <p className={`mt-2 text-sm font-semibold transition-colors duration-300 ${isInView ? 'text-[#ee8d0b]/80' : 'text-white/40 group-hover:text-[#ee8d0b]/80'}`}>
-                {member.role}
-              </p>
-              <p className={`mt-3 text-sm leading-6 transition-colors duration-300 ${isInView ? 'text-white/70' : 'text-white/40 group-hover:text-white/70'}`}>
-                {member.bio}
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 export default function LandingPage() {
   const navItems = [
     { label: "Home", href: "#top" },
@@ -188,7 +87,7 @@ export default function LandingPage() {
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setShowContent(true);
-    }, 2500);
+    }, 3500); // Match the total loading + day one screen duration
 
     return () => clearTimeout(timer);
   }, []);
@@ -259,12 +158,12 @@ export default function LandingPage() {
           >
             <img
               src={asset("mmyv0w7y-4n5msre.png")}
-              alt="AWS Learning Club - Spade"
+              alt="AWS Cloud Club - Spade"
               className="h-10 w-10 rounded-2xl object-cover"
             />
             <div className="leading-tight">
               <div className="text-sm font-extrabold tracking-tight">
-                AWS Learning
+                AWS Cloud
               </div>
               <div className="text-xs font-semibold text-white/65">
                 Club - Spade
@@ -342,7 +241,7 @@ export default function LandingPage() {
                 transition={{ delay: 0.4, duration: 0.6 }}
                 className="mt-4 max-w-xl text-base leading-7 text-white/70"
               >
-                AWS Learning Club - Spade is a student community focused on
+                AWS Cloud Club - Spade is a student community focused on
                 hands-on learning, workshops, hackathons, and knowledge sharing.
               </motion.p>
 
@@ -492,81 +391,188 @@ export default function LandingPage() {
           </div>
         </SectionShell>
 
-        <SectionShell
-          id="team"
-          kicker="Leadership"
-          title="Meet Our Team"
-          subtitle="Passionate leaders driving innovation and building community."
-        >
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {[
+        {/* Team Carousel Section - Full Screen */}
+        <section id="team" className="relative">
+          <div className="absolute top-0 left-0 right-0 z-10 pt-14 pb-8 bg-gradient-to-b from-[#191919] to-transparent pointer-events-none">
+            <div className="mx-auto w-full max-w-6xl px-4">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="max-w-3xl"
+              >
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1, duration: 0.5 }}
+                  className="text-xs font-semibold uppercase tracking-widest text-[#ee8d0b]"
+                >
+                  Leadership
+                </motion.div>
+                <motion.h2
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2, duration: 0.6 }}
+                  className="mt-3 text-3xl font-extrabold tracking-tight text-white md:text-4xl"
+                >
+                  Meet Our Team
+                </motion.h2>
+                <motion.p
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3, duration: 0.6 }}
+                  className="mt-3 text-sm leading-6 text-white/65 md:text-base"
+                >
+                  Passionate leaders driving innovation and building community.
+                </motion.p>
+              </motion.div>
+            </div>
+          </div>
+          
+          <TeamCarousel
+            members={[
               {
                 name: "Kenneth C. Hular",
                 role: "Chief Executive Officer / Captain",
-                image: "mmyv0w7y-aqtj7qm.png",
-                bio: "Leading the club's vision and strategic direction",
+                image: "/src/assets/pictures/kenneth.svg",
+                bio: "Leads the club's strategic vision and oversees all operations, fostering a culture of innovation and excellence in cloud computing education",
                 color: "from-[#ee8d0b]/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "kenneth@example.com",
               },
               {
-                name: "Dearah Mae L. Barsolasco",
+                name: "Paula Paredes",
                 role: "Executive Secretary",
-                image: "mmyv0w7y-b5hl23i.png",
-                bio: "Managing operations and communications",
+                image: "",
+                bio: "Manages administrative operations, coordinates meetings, and ensures seamless communication across all club activities and initiatives",
                 color: "from-purple-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "dearah@example.com",
               },
               {
-                name: "Michelle Eunice H. Opeña",
+                name: "Alyra Zarina C. Santarin",
                 role: "Co-Captain & Chief Finance Officer",
-                image: "mmyv0w7y-zd6df23.png",
-                bio: "Overseeing financial planning and co-leadership",
+                image: "/src/assets/pictures/alyra.svg",
+                bio: "Oversees financial planning, budget management, and co-leads strategic initiatives to ensure sustainable growth and fiscal responsibility",
                 color: "from-blue-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "michelle@example.com",
               },
-            ].map((member, i) => (
-              <TeamMember key={member.name} member={member} index={i} />
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-8"
-          >
-            <Card className="relative overflow-hidden p-8">
-              <div className="absolute -left-20 -top-20 h-40 w-40 rounded-full bg-[#ee8d0b]/10 blur-3xl" />
-              <div className="absolute -right-20 -bottom-20 h-40 w-40 rounded-full bg-white/5 blur-3xl" />
-              <div className="relative text-center">
-                <motion.div
-                  animate={{ rotate: [0, 5, -5, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-[#ee8d0b]/15 text-[#ee8d0b] ring-1 ring-inset ring-[#ee8d0b]/25 mb-4"
-                >
-                  <Sparkles className="h-8 w-8" />
-                </motion.div>
-                <h3 className="text-2xl font-extrabold text-white">
-                  Join Our Leadership Team
-                </h3>
-                <p className="mt-3 text-base leading-7 text-white/70 max-w-2xl mx-auto">
-                  We're always looking for passionate individuals to help lead initiatives, 
-                  organize events, and grow our community. Be part of something bigger.
-                </p>
-                <div className="mt-6">
-                  <a href="#get-involved">
-                    <Button>
-                      Get Involved <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </a>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
-        </SectionShell>
+              {
+                name: "Humprey Dwight Lewis A. Ocay",
+                role: "Vice-Chief Finance Officer",
+                image: "/src/assets/pictures/humprey.svg",
+                bio: "Supports financial operations, manages expense tracking, and assists in developing funding strategies for club programs and events",
+                color: "from-green-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member4@example.com",
+              },
+              {
+                name: "Marco C. Dalanon",
+                role: "Chief Operations Officer",
+                image: "/src/assets/pictures/marco.svg",
+                bio: "Streamlines day-to-day operations, optimizes workflows, and ensures efficient execution of all club activities and member services",
+                color: "from-pink-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member5@example.com",
+              },
+              {
+                name: "Jan Kendrick P. Zamudio",
+                role: "Vice-Chief Operations Officer",
+                image: "/src/assets/pictures/jan.svg",
+                bio: "Assists in operational management, coordinates logistics for events, and supports the implementation of organizational processes",
+                color: "from-yellow-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member6@example.com",
+              },
+              {
+                name: "Gwyneth Mae R. Hagos",
+                role: "Chief Marketing Officer",
+                image: "/src/assets/pictures/gwyneth.svg",
+                bio: "Develops marketing strategies, manages brand presence, and drives member engagement through creative campaigns and outreach initiatives",
+                color: "from-red-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member7@example.com",
+              },
+              {
+                name: "Elreen Aya A. De Guzman",
+                role: "Vice-Chief Marketing Officer",
+                image: "/src/assets/pictures/elreen.svg",
+                bio: "Supports marketing initiatives, creates promotional content, and manages social media channels to expand club visibility and reach",
+                color: "from-indigo-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member8@example.com",
+              },
+              {
+                name: "Kyle Daniel Evardome",
+                role: "Chief Relations Officer",
+                image: "/src/assets/pictures/kyle.svg",
+                bio: "Builds strategic partnerships, manages external relations, and fosters connections with industry professionals and academic institutions",
+                color: "from-teal-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member9@example.com",
+              },
+              {
+                name: "",
+                role: "Vice-Chief Relations Officer",
+                image: "",
+                bio: "Supports partnership development, coordinates networking events, and maintains relationships with stakeholders and sponsors",
+                color: "from-cyan-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member10@example.com",
+              },
+              {
+                name: "Christian Paulo Argete",
+                role: "Chief Creatives Officer",
+                image: "",
+                bio: "Leads creative direction, designs visual assets, and ensures brand consistency across all club materials and communications",
+                color: "from-orange-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member11@example.com",
+              },
+              {
+                name: "Joanna Jonson",
+                role: "Vice-Chief Creatives Officer",
+                image: "",
+                bio: "Assists in creative projects, produces multimedia content, and supports the design team in delivering engaging visual experiences",
+                color: "from-lime-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member12@example.com",
+              },
+              {
+                name: "Marc Daniel D. Enguero",
+                role: "Chief Technology Officer",
+                image: "",
+                bio: "Ensuring smooth day-to-day operations and efficient resource management for the club",
+                color: "from-lime-500/20 to-transparent",
+                facebook: "#",
+                linkedin: "#",
+                email: "member12@example.com",
+              },
+            ]}
+          />
+        </section>
 
         <SectionShell
           id="origin"
           kicker="Story"
-          title="How AWS Learning Club-Spade started"
+          title="How AWS Cloud Club-Spade started"
           subtitle="AWSLC-Spade was founded to extend the community of AWS Cloud Club Philippines and grow cloud computing within CvSU."
         >
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
@@ -911,7 +917,7 @@ export default function LandingPage() {
         <SectionShell
           id="get-involved"
           kicker="Get Involved"
-          title="Be part of the AWS Learning Club - Spade community!"
+          title="Be part of the AWS Cloud Club - Spade community!"
           subtitle="Support the club, join as a member, or volunteer as an ACE."
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -1169,13 +1175,13 @@ export default function LandingPage() {
               >
                 <img
                   src={asset("mmyv0w7y-vz476up.png")}
-                  alt="AWS Learning Club - Spade"
+                  alt="AWS Cloud Club - Spade"
                   className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white/10"
                   loading="lazy"
                 />
                 <div className="leading-tight">
                   <div className="text-base font-extrabold tracking-tight">
-                    AWS Learning
+                    AWS Cloud
                   </div>
                   <div className="text-sm font-semibold text-[#ee8d0b]">
                     Club - Spade
@@ -1239,31 +1245,45 @@ export default function LandingPage() {
                 Connect
               </h4>
               <div className="flex items-center gap-3">
-                {[
-                  { name: "Facebook", icon: "mmyv0w7c-5yeme9t.svg" },
-                  { name: "Instagram", icon: "mmyv0w7c-3zowy6r.svg" },
-                  { name: "LinkedIn", icon: "mmyv0w7c-iudbdw4.svg" },
-                ].map((s, i) => (
-                  <motion.a
-                    key={s.name}
-                    href="#"
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 + i * 0.1, type: "spring", stiffness: 300 }}
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-inset ring-white/10 transition hover:bg-[#ee8d0b]/15 hover:ring-[#ee8d0b]/25"
-                    aria-label={s.name}
-                  >
-                    <img
-                      src={asset(s.icon)}
-                      alt=""
-                      className="h-5 w-5"
-                      loading="lazy"
-                    />
-                  </motion.a>
-                ))}
+                <motion.a
+                  href="#"
+                  initial={{ opacity: 0, scale: 0 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4, type: "spring", stiffness: 300 }}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-inset ring-white/10 transition hover:bg-[#ee8d0b]/15 hover:ring-[#ee8d0b]/25 text-white/60 hover:text-[#ee8d0b]"
+                  aria-label="Facebook"
+                >
+                  <Facebook className="h-5 w-5" />
+                </motion.a>
+                <motion.a
+                  href="#"
+                  initial={{ opacity: 0, scale: 0 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-inset ring-white/10 transition hover:bg-[#ee8d0b]/15 hover:ring-[#ee8d0b]/25 text-white/60 hover:text-[#ee8d0b]"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="h-5 w-5" />
+                </motion.a>
+                <motion.a
+                  href="mailto:contact@awslearningclub.com"
+                  initial={{ opacity: 0, scale: 0 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.6, type: "spring", stiffness: 300 }}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 ring-1 ring-inset ring-white/10 transition hover:bg-[#ee8d0b]/15 hover:ring-[#ee8d0b]/25 text-white/60 hover:text-[#ee8d0b]"
+                  aria-label="Email"
+                >
+                  <Mail className="h-5 w-5" />
+                </motion.a>
               </div>
               <div className="mt-6">
                 <p className="text-xs text-white/50 mb-2">Stay updated</p>
@@ -1294,7 +1314,7 @@ export default function LandingPage() {
           >
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs font-semibold text-white/50">
-                © {new Date().getFullYear()} AWS Learning Club - Spade. All rights reserved.
+                © {new Date().getFullYear()} AWS Cloud Club - Spade. All rights reserved.
               </div>
               <div className="flex items-center gap-6 text-xs font-semibold text-white/50">
                 <a href="#" className="hover:text-[#ee8d0b] transition-colors">Privacy Policy</a>
